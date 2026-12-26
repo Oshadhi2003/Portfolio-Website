@@ -1,479 +1,1065 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-// Using standard Lucide icons
-import { 
-  Github, Linkedin, Mail, Code, ExternalLink, ChevronDown, 
-  Terminal, Layout, Globe, Cpu, Trophy, Star, Send, 
-  Database, GitBranch, PenTool, Layers, CheckCircle, FileText 
+import React, { useState, useEffect } from 'react';
+// eslint-disable-next-line no-unused-vars
+import { motion, MotionConfig } from 'framer-motion';
+import {
+  Github,
+  Linkedin,
+  Mail,
+  ExternalLink,
+  Send,
+  FileText,
+  Menu,
+  X,
+  Code2,
+  Layout,
+  Server,
+  CheckCircle2,
+  Wrench,
+  Terminal,
+  Network,
+  Sparkles,
+  Bluetooth,
+  LayoutDashboard,
+  GraduationCap,
+  HeartHandshake,
+  Award,
+  Trophy,
 } from 'lucide-react';
 
 /* --- ANIMATIONS --- */
-const fadeInUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6 } }
-};
-
-const staggerContainer = {
-  hidden: { opacity: 0 },
+const fadeIn = {
+  hidden: { opacity: 0, y: 12 },
   visible: {
     opacity: 1,
-    transition: {
-      staggerChildren: 0.1
-    }
-  }
-};
-
-const sentence = {
-  hidden: { opacity: 1 },
-  visible: {
-    opacity: 1,
-    transition: {
-      delay: 0.3,
-      staggerChildren: 0.05,
-    },
+    y: 0,
+    transition: { duration: 0.4, ease: 'easeOut' },
   },
 };
 
-const letter = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1 },
-};
+/* --- DATA --- */
+const navLinks = [
+  { id: 'about', label: 'About', href: '#about' },
+  { id: 'experience', label: 'Experience', href: '#experience' },
+  { id: 'skills', label: 'Skills', href: '#skills' },
+  { id: 'projects', label: 'Projects', href: '#projects' },
+  { id: 'contact', label: 'Contact', href: '#contact' },
+];
 
-/* --- DATA FROM RESUME (UPDATED FOR SDLC/FULL-STACK) --- */
-const techStack = {
-  frontend: [
-    { name: "React.js / Native", icon: <Code size={16} /> },
-    { name: "Tailwind CSS", icon: <Layout size={16} /> },
-    { name: "UI/UX (Figma)", icon: <PenTool size={16} /> },
-    { name: "HCI Principles", icon: <Globe size={16} /> },
-  ],
-  backend: [
-    { name: "Java & Python", icon: <Terminal size={16} /> },
-    { name: "Spring Boot", icon: <Layers size={16} /> },
-    { name: "SQL & DBs", icon: <Database size={16} /> },
-    { name: "Distributed Sys", icon: <Cpu size={16} /> },
-  ],
-  qa: [
-    { name: "JUnit 5", icon: <CheckCircle size={16} /> },
-    { name: "Postman", icon: <Send size={16} /> },
-    { name: "API Testing", icon: <Code size={16} /> },
-    { name: "Test Automation (Selenium)", icon: <Terminal size={16} /> },
-  ],
-  devops: [
-    { name: "Git & GitHub", icon: <GitBranch size={16} /> },
-    { name: "Agile / Scrum", icon: <Layers size={16} /> },
-    { name: "SDLC & Analysis", icon: <FileText size={16} /> },
-  ]
-};
+const experience = [
+  {
+    role: 'Intern Full Stack Developer',
+    company: 'iTeq Solution Center (Hybrid)',
+    period: 'Jun 2026 - Nov 2026',
+    highlights: [
+      'Developed frontend and backend features for a microservices ERP system using Next.js and Node.js, covering finance, procurement, inventory and fleet modules.',
+      'Implemented role-based access control across multiple modules.',
+      'Designed and built responsive company and client websites with React.',
+    ],
+  },
+];
+
+const techStack = [
+  {
+    title: 'Languages',
+    icon: Code2,
+    cardClass: 'card-violet',
+    items: ['JavaScript', 'Java', 'Python', 'C', 'SQL', 'HTML', 'CSS'],
+  },
+  {
+    title: 'Frontend',
+    icon: Layout,
+    cardClass: 'card-blue',
+    items: ['React', 'Next.js', 'React Native', 'Tailwind CSS', 'Figma'],
+  },
+  {
+    title: 'Backend',
+    icon: Server,
+    cardClass: 'card-teal',
+    items: ['Node.js', 'Spring Boot', 'REST APIs', 'gRPC', 'Sequelize', 'MySQL'],
+  },
+  {
+    title: 'Testing',
+    icon: CheckCircle2,
+    cardClass: 'card-pink',
+    items: ['JUnit 5', 'Postman', 'Selenium', 'API testing'],
+  },
+  {
+    title: 'Tools',
+    icon: Wrench,
+    cardClass: 'card-amber',
+    items: ['Git', 'GitHub', 'Azure DevOps', 'Jira', 'Agile/Scrum'],
+  },
+];
 
 const projects = [
   {
-    title: "TestLang++ (QA Tool)",
-    category: "QA Automation | Compiler",
-    tech: ["Java", "JUnit 5", "Spring Boot"],
-    desc: "Developed a specialized automation tool and custom DSL to streamline API testing workflows by converting lightweight scripts into robust JUnit 5 test cases.",
-    link: "https://github.com/Oshadhi2003"
+    title: 'TestLang++',
+    category: 'QA Automation | Compiler',
+    isGroup: false,
+    cardClass: 'card-violet',
+    image: '/projects/testlang.png',
+    icon: Terminal,
+    tech: ['Java', 'JUnit 5', 'Spring Boot'],
+    desc: 'A compiler that turns simple scripts into JUnit 5 API tests, with precise error reporting.',
+    link: 'https://drive.google.com/file/d/1l_HCs6l6L5XuJ57pJP6ehozRCHng4HQw/view',
   },
   {
-    title: "Distributed Payment System",
-    category: "Backend | DevOps",
-    tech: ["Python", "gRPC", "Consensus Algos"],
-    desc: "Engineered a fault-tolerant distributed system to process concurrent transactions. Implemented automated node recovery and custom consensus mechanisms for high availability.",
-    link: "https://github.com/Oshadhi2003"
+    title: 'Distributed Payment System',
+    category: 'Backend | Distributed Systems',
+    isGroup: true,
+    cardClass: 'card-blue',
+    image: '/projects/payment.png',
+    noFramePadding: true,
+    icon: Network,
+    tech: ['Python', 'gRPC', 'Consensus'],
+    desc: 'Fault-tolerant transaction processing with custom consensus and automated node recovery.',
+    link: null,
   },
   {
-    title: "Mobile Repair Shop System",
-    category: "Full-Stack | BA",
-    tech: ["React.js", "State Management", "SPA"],
-    desc: "Analyzed business requirements to build a dual-interface SPA, featuring a secure Admin Dashboard for inventory management and a public portal for real-time customer status tracking.",
-    link: "https://github.com/Oshadhi2003"
+    title: 'Mentora',
+    category: 'Mobile | AI',
+    isGroup: true,
+    cardClass: 'card-teal',
+    image: '/projects/mentora.png',
+    noFramePadding: true,
+    icon: Sparkles,
+    tech: ['React Native', 'AI', 'HCI Principles'],
+    desc: 'A cross-platform AI career guidance app, shaped by requirement gathering and user testing.',
+    link: 'https://drive.google.com/file/d/1Y88_M44eF0hLUdIJTMe3tU5XXIf0j0oz/view',
   },
   {
-    title: "Mentora - AI Career App",
-    category: "Frontend | BA",
-    tech: ["React Native", "HCI Principles"],
-    desc: "Acted as a bridge between user needs and technical implementation. Engineered a cross-platform mobile app applying strict HCI principles validated through user testing.",
-    link: "https://github.com/Oshadhi2003"
+    title: 'Kinetic Kicks',
+    category: 'IoT | Mobile',
+    isGroup: true,
+    cardClass: 'card-pink',
+    image: '/projects/kinetic.png',
+    icon: Bluetooth,
+    tech: ['React Native', 'Bluetooth', 'IoT'],
+    desc: 'A Bluetooth dashboard showing live power generation data from a smart shoe.',
+    link: 'https://drive.google.com/file/d/1-V6We75NyKcpBBwlABde0EfhRPdAcJeo/view',
   },
   {
-    title: "Kinetic Kicks (Smart Shoe)",
-    category: "IoT | Integration",
-    tech: ["React Native", "IoT", "Bluetooth BLE"],
-    desc: "Award-winning project. Engineered a responsive mobile dashboard that communicates seamlessly with embedded hardware via Bluetooth to visualize live power generation data.",
-    link: "https://github.com/Oshadhi2003"
+    title: 'Mobile Repair Shop',
+    category: 'Full-Stack | Web',
+    isGroup: true,
+    cardClass: 'card-amber',
+    image: '/projects/repair.png',
+    icon: LayoutDashboard,
+    tech: ['React', 'Admin Dashboard', 'SPA'],
+    desc: 'An admin dashboard with customer status tracking, covered by end-to-end test scenarios.',
+    link: 'https://drive.google.com/file/d/18t2IIBw0g8C-lMtNjLFvukwaRIC8ADMU/view',
   },
-  {
-    title: "Naval Battle Simulator",
-    category: "Logic | C Programming",
-    tech: ["C Language", "Simulation Logic"],
-    desc: "Developed a strategic combat simulator modeling complex ship damage logic and shot probability. Implemented progressive difficulty levels and strict memory management.",
-    link: "https://github.com/Oshadhi2003"
-  }
 ];
 
 const education = [
   {
-    school: "Sri Lanka Institute of Information Technology",
-    degree: "B.Sc (Hons) in Computer Science",
-    year: "Undergraduate"
+    school: 'SLIIT',
+    degree: 'BSc (Hons) in Computer Science',
+    year: 'Expected Nov 2027',
   },
   {
-    school: "Sujatha Vidyalaya",
-    degree: "GCE Advanced Level (Physical Science Stream)",
-    year: "Completed"
-  }
+    school: 'Sujatha Vidyalaya',
+    degree: 'GCE Advanced Level (Physical Science Stream)',
+    year: 'Completed',
+  },
 ];
 
 const certifications = [
-  "Introduction to Programming Using Python (UoM)",
-  "Artificial Intelligence - Beginners Guide (Simplilearn)",
-  "Web Design for Beginners (UoM)"
+  'Introduction to Programming Using Python (UoM)',
+  'Artificial Intelligence - Beginners Guide (Simplilearn)',
+  'Web Design for Beginners (UoM)',
 ];
 
 const achievements = [
-  "Most Innovative Idea - INNOVELEC 2025",
-  "1st Runners-Up - SDG Youth Challenge 2024",
-  "5th Place: Startup Spark - Techno 2024",
-  "Finalist - SSD 2025 SDG Project Competition",
-  "Participant - IDEALIZE 2024"
+  {
+    title: 'Most Innovative Idea - INNOVELEC',
+    year: '2025',
+    featured: true,
+    quiet: false,
+  },
+  {
+    title: '1st Runners-Up - SDG Youth Challenge',
+    year: '2024',
+    featured: false,
+    quiet: false,
+  },
+  {
+    title: '5th Place: Startup Spark - Techno',
+    year: '2024',
+    featured: false,
+    quiet: false,
+  },
+  {
+    title: 'Finalist - SSD SDG Project Competition',
+    year: '2025',
+    featured: false,
+    quiet: false,
+  },
+  {
+    title: 'Participant - IDEALIZE',
+    year: '2024',
+    featured: false,
+    quiet: true,
+  },
 ];
 
 const volunteering = [
-  "Secretary Team Member - SLIITXtreme 4.0 (IEEE Computer Society)"
+  'Secretary Team Member - SLIITXtreme 4.0 (IEEE Computer Society)',
+  'Coordination Team Member - CYBERSHIELD 5.0 (IEEE Computer Society of SLIIT)',
 ];
 
-function App() {
-  const line1 = "Hello, I'm".split("");
-  const line2 = "Oshadhi Manage".split("");
+function SectionHeading({ title }) {
+  return (
+    <div className="mb-10">
+      <div className="w-8 h-[2px] bg-[#A78BFA] mb-3 rounded-full" />
+      <h2 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-white">
+        {title}
+      </h2>
+    </div>
+  );
+}
+
+function ProjectVisual({ project, failed, onError }) {
+  const Icon = project.icon;
 
   return (
-    // Background: Deep Royal Purple Theme
-    <div className="bg-[#0f0718] min-h-screen text-white font-sans selection:bg-purple-500 selection:text-white overflow-x-hidden">
-      
-      {/* --- HERO SECTION --- */}
-      <section className="min-h-screen flex flex-col md:flex-row items-center justify-center px-6 relative pt-20 md:pt-0 gap-10">
-        
-        {/* Decorative Background Elements */}
-        <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] bg-purple-900/20 rounded-full blur-[120px]"></div>
-        <div className="absolute bottom-[-10%] right-[-20%] w-[500px] h-[500px] bg-indigo-900/20 rounded-full blur-[100px]"></div>
-
-        {/* IMAGE */}
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8 }}
-          className="relative z-10 md:order-2 shrink-0"
+    <div className="aspect-video w-full overflow-hidden rounded-[12px] border border-white/[0.08] bg-[#11111B] relative flex items-center justify-center">
+      {project.image && !failed ? (
+        <div
+          className={`w-full h-full flex items-center justify-center ${
+            project.noFramePadding ? '' : 'p-3 sm:p-4'
+          }`}
         >
-          <div className="absolute -inset-1 bg-gradient-to-tr from-purple-600 to-fuchsia-600 rounded-full blur opacity-60 animate-pulse"></div>
-          <div className="relative w-56 h-56 md:w-72 md:h-72 rounded-full overflow-hidden border-4 border-[#1a0b2e] shadow-2xl">
-            <img 
-              src="/profile.png" 
-              onError={(e) => {e.target.src = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?fit=crop&w=500&q=80"}} 
-              alt="Oshadhi Manage" 
-              className="w-full h-full object-cover" 
-            />
+          <img
+            src={project.image}
+            alt={`${project.title} screenshot`}
+            onError={() => onError(project.title)}
+            className="max-w-full max-h-full w-auto h-auto object-contain rounded-[8px] transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+          />
+        </div>
+      ) : (
+        <div className="project-pattern w-full h-full flex items-center justify-center transition-transform duration-300 ease-out group-hover:scale-[1.02]">
+          <div className="w-14 h-14 rounded-[12px] bg-[#11111B]/90 border border-white/[0.08] flex items-center justify-center text-[#C4B5FD]">
+            <Icon size={24} strokeWidth={1.75} />
           </div>
-        </motion.div>
+        </div>
+      )}
+    </div>
+  );
+}
 
-        {/* TEXT CONTENT */}
-        <div className="z-10 text-center md:text-left max-w-2xl md:order-1">
-          
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="inline-block px-3 py-1 mb-5 border border-purple-500/30 rounded-full bg-purple-500/10 text-purple-300 text-sm font-mono tracking-wide backdrop-blur-md"
-          >
-            🚀 Computer Science Undergraduate & Software Developer | Actively Seeking Internships
-          </motion.div>
-          
-          <motion.h1 
-            className="text-5xl md:text-7xl font-bold font-heading mb-6 leading-tight tracking-tight"
-            variants={sentence}
-            initial="hidden"
-            animate="visible"
-          >
-            <div className="block text-white">
-              {line1.map((char, index) => <motion.span key={index} variants={letter}>{char}</motion.span>)}
-            </div>
-            <div className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-fuchsia-400">
-              {line2.map((char, index) => <motion.span key={index} variants={letter}>{char}</motion.span>)}
-            </div>
-          </motion.h1>
-          
-          <motion.p 
-            initial={{ opacity: 0 }} 
-            animate={{ opacity: 1 }} 
-            transition={{ delay: 1.5, duration: 1 }}
-            className="text-lg md:text-xl text-purple-200/80 mb-8 leading-relaxed font-light"
-          >
-            Passionate about building robust, scalable systems—ranging from <span className="text-white font-medium">full-stack web applications</span> to distributed backend architectures and automated testing tools. I leverage a strong foundation in Computer Science to bridge the gap between business requirements <span className="text-white font-medium">(BA)</span>, system design, and quality assurance<span className="text-white font-medium">(QA)</span>.
-          </motion.p>
+function App() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('about');
+  const [failedImages, setFailedImages] = useState({});
 
-          <motion.div 
-            initial={{ opacity: 0 }} 
-            animate={{ opacity: 1 }} 
-            transition={{ delay: 1.8 }}
-            className="flex flex-wrap gap-4 justify-center md:justify-start items-center"
-          >
-            {/* View Projects Button */}
-            <a href="#projects" className="px-8 py-3 bg-white text-purple-950 rounded-full font-bold hover:scale-105 transition-transform shadow-lg shadow-white/10">
-              View Work
-            </a>
+  const handleImageError = (title) => {
+    setFailedImages((prev) => ({ ...prev, [title]: true }));
+  };
 
-            {/* Resume Button */}
-            <a 
-              href="/resume.pdf" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="px-6 py-3 border border-purple-500/30 bg-purple-500/10 text-purple-300 rounded-full font-bold hover:bg-purple-500/20 hover:scale-105 transition-all flex items-center gap-2"
+  useEffect(() => {
+    const sectionIds = navLinks.map((link) => link.id);
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    if (elements.length === 0) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: '-25% 0px -55% 0px',
+        threshold: [0.1, 0.25, 0.5],
+      }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
+
+  const featuredProject = projects[0];
+  const otherProjects = projects.slice(1);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="relative bg-[#09090F] min-h-screen text-zinc-100 font-sans selection:bg-[#A78BFA]/30 selection:text-white overflow-x-hidden">
+        {/* Static ambient background glows behind all sections */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden z-0"
+        >
+          <div className="absolute top-[20%] right-[6%] w-[560px] h-[560px] rounded-full bg-[#A78BFA]/[0.26] blur-[140px]" />
+          <div className="absolute top-[38%] left-[8%] w-[640px] h-[640px] rounded-full bg-[#60A5FA]/[0.25] blur-[140px]" />
+          <div className="absolute top-[58%] right-[8%] w-[620px] h-[620px] rounded-full bg-[#2DD4BF]/[0.25] blur-[140px]" />
+          <div className="absolute top-[80%] left-[8%] w-[560px] h-[560px] rounded-full bg-[#F472B6]/[0.25] blur-[140px]" />
+        </div>
+
+        {/* --- STICKY NAVIGATION --- */}
+        <header className="sticky top-0 z-50 bg-[#09090F]/80 backdrop-blur-md border-b border-white/[0.08]">
+          <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a
+              href="#about"
+              className="inline-flex items-center min-h-11 font-heading font-bold text-lg tracking-tight text-white hover:text-[#C4B5FD] transition-colors"
             >
-              <FileText size={20} /> Resume
+              Oshadhi Manage
             </a>
 
-            {/* Social Icons */}
-            <div className="flex gap-4 items-center px-4">
-              <a href="https://github.com/Oshadhi2003" target="_blank" rel="noopener noreferrer" className="text-purple-300 hover:text-white transition-colors">
-                <Github size={24}/>
-              </a>
-              <a href="https://www.linkedin.com/in/oshadhi-manage-49032a346" target="_blank" rel="noopener noreferrer" className="text-purple-300 hover:text-white transition-colors">
-                <Linkedin size={24}/>
-              </a>
-              <a href="#contact" className="text-purple-300 hover:text-white transition-colors">
-                <Mail size={24}/>
-              </a>
-            </div>
-          </motion.div>
-        </div>
-
-        <motion.div 
-          animate={{ y: [0, 10, 0] }}
-          transition={{ repeat: Infinity, duration: 2 }}
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 text-purple-500/50"
-        >
-          <ChevronDown size={32} />
-        </motion.div>
-      </section>
-
-      {/* --- TECH STACK (UPDATED TO 4 COLUMNS) --- */}
-      <section className="py-20 bg-[#130820] border-y border-white/5">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold mb-4">Technical Skills</h2>
-            <p className="text-purple-300/60">A full-stack toolkit built on Engineering Principles & Modern Design</p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {/* Frontend Column */}
-            <div className="p-6 rounded-2xl bg-white/5 border border-purple-500/20 hover:bg-white/10 transition-colors">
-              <h3 className="text-lg font-bold mb-6 text-purple-300 flex items-center gap-2"><Layout size={20}/> Frontend & Mobile</h3>
-              <div className="flex flex-col gap-3">
-                {techStack.frontend.map((tech, i) => (
-                  <span key={i} className="flex items-center gap-3 px-3 py-2.5 bg-[#1e0b36] rounded-lg text-sm border border-purple-500/10 text-purple-100">
-                    <span className="text-purple-400">{tech.icon}</span> {tech.name}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Backend Column */}
-            <div className="p-6 rounded-2xl bg-white/5 border border-indigo-500/20 hover:bg-white/10 transition-colors">
-              <h3 className="text-lg font-bold mb-6 text-indigo-300 flex items-center gap-2"><Database size={20}/> Backend & Arch</h3>
-              <div className="flex flex-col gap-3">
-                {techStack.backend.map((tech, i) => (
-                  <span key={i} className="flex items-center gap-3 px-3 py-2.5 bg-[#1e0b36] rounded-lg text-sm border border-indigo-500/10 text-indigo-100">
-                    <span className="text-indigo-400">{tech.icon}</span> {tech.name}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* QA Column */}
-            <div className="p-6 rounded-2xl bg-white/5 border border-emerald-500/20 hover:bg-white/10 transition-colors">
-              <h3 className="text-lg font-bold mb-6 text-emerald-300 flex items-center gap-2"><CheckCircle size={20}/> QA & Testing</h3>
-              <div className="flex flex-col gap-3">
-                {techStack.qa.map((tech, i) => (
-                  <span key={i} className="flex items-center gap-3 px-3 py-2.5 bg-[#1e0b36] rounded-lg text-sm border border-emerald-500/10 text-emerald-100">
-                    <span className="text-emerald-400">{tech.icon}</span> {tech.name}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* DevOps/BA Column */}
-            <div className="p-6 rounded-2xl bg-white/5 border border-fuchsia-500/20 hover:bg-white/10 transition-colors">
-              <h3 className="text-lg font-bold mb-6 text-fuchsia-300 flex items-center gap-2"><GitBranch size={20}/> DevOps & Tools</h3>
-              <div className="flex flex-col gap-3">
-                {techStack.devops.map((tech, i) => (
-                  <span key={i} className="flex items-center gap-3 px-3 py-2.5 bg-[#1e0b36] rounded-lg text-sm border border-fuchsia-500/10 text-fuchsia-100">
-                    <span className="text-fuchsia-400">{tech.icon}</span> {tech.name}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* --- ALL PROJECTS --- */}
-      <section id="projects" className="py-24">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="mb-16 md:text-center max-w-3xl mx-auto">
-            <h2 className="text-4xl font-bold mb-4 text-white">Featured Projects</h2>
-            <p className="text-purple-200/60">
-              A complete showcase of my work spanning the Software Development Life Cycle.
-            </p>
-          </div>
-          
-          <motion.div 
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-            className="grid md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6"
-          >
-            {projects.map((project, index) => (
-              <motion.div
-                key={index}
-                variants={fadeInUp}
-                className="group relative bg-[#150a22] border border-white/5 p-8 rounded-2xl hover:border-purple-500/40 hover:bg-[#1a0b2e] transition-all duration-300 flex flex-col h-full"
-              >
-                <div className="flex justify-between items-start mb-6">
-                  <div className="p-3 rounded-lg bg-purple-900/30 text-purple-300 group-hover:text-white group-hover:bg-purple-600 transition-colors">
-                    <Code size={22} />
-                  </div>
-                  <a href={project.link} className="text-gray-500 hover:text-white transition-colors">
-                    <ExternalLink size={20}/>
+            {/* Desktop Nav */}
+            <nav
+              aria-label="Primary navigation"
+              className="hidden md:flex items-center md:gap-5 lg:gap-7 text-sm font-medium"
+            >
+              {navLinks.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    className={`relative py-2 transition-colors ${
+                      isActive
+                        ? 'text-white'
+                        : 'text-zinc-400 hover:text-zinc-100'
+                    }`}
+                  >
+                    {item.label}
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-underline"
+                        transition={{ duration: 0.25, ease: 'easeOut' }}
+                        className="absolute left-0 right-0 -bottom-[1px] h-[2px] bg-[#A78BFA] rounded-full"
+                      />
+                    )}
                   </a>
-                </div>
-                
-                <span className="text-xs font-bold text-purple-400 uppercase tracking-wider mb-2 block">{project.category}</span>
-                <h3 className="text-xl font-bold mb-3 text-white group-hover:text-purple-300 transition-colors">{project.title}</h3>
-                <p className="text-purple-100/60 text-sm mb-6 leading-relaxed flex-grow">
-                  {project.desc}
+                );
+              })}
+              <a
+                href="/resume.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 rounded-[10px] border border-white/[0.08] bg-[#1B1B29] text-zinc-100 hover:border-[#A78BFA]/50 hover:text-[#C4B5FD] transition-colors inline-flex items-center gap-2"
+              >
+                <FileText size={14} />
+                Resume
+              </a>
+            </nav>
+
+            {/* Mobile Menu Button */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="md:hidden w-11 h-11 inline-flex items-center justify-center rounded-[10px] border border-white/[0.08] bg-[#11111B] text-zinc-200 hover:text-white transition-colors"
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
+
+          {/* Mobile Menu */}
+          {mobileMenuOpen && (
+            <nav
+              aria-label="Mobile navigation"
+              className="md:hidden border-t border-white/[0.08] bg-[#09090F]/95 backdrop-blur-md px-6 py-4 flex flex-col gap-2 text-sm font-medium"
+            >
+              {navLinks.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`min-h-[44px] flex items-center px-3 rounded-[10px] transition-colors ${
+                      isActive
+                        ? 'bg-[#11111B] text-[#C4B5FD]'
+                        : 'text-zinc-300 hover:text-white'
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                );
+              })}
+              <a
+                href="/resume.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="mt-1 min-h-[44px] px-3 rounded-[10px] border border-white/[0.08] bg-[#1B1B29] text-[#C4B5FD] inline-flex items-center gap-2"
+              >
+                <FileText size={15} />
+                Resume
+              </a>
+            </nav>
+          )}
+        </header>
+
+        <main className="relative z-10">
+          {/* --- HERO SECTION --- */}
+          <section
+            id="about"
+            className="scroll-mt-20 py-10 sm:py-12 border-b border-white/[0.08] relative overflow-hidden"
+          >
+            {/* Faint fading grid & soft blurred colour areas */}
+            <div aria-hidden="true" className="hero-grid absolute inset-0 pointer-events-none" />
+            <div
+              aria-hidden="true"
+              className="absolute -top-24 -right-20 w-[420px] h-[420px] rounded-full bg-[#A78BFA]/[0.12] blur-[110px] pointer-events-none"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute -bottom-24 -left-20 w-[360px] h-[360px] rounded-full bg-[#2DD4BF]/[0.08] blur-[110px] pointer-events-none"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute top-1/3 left-1/3 w-[260px] h-[260px] rounded-full bg-[#F472B6]/[0.05] blur-[110px] pointer-events-none"
+            />
+
+            <div className="max-w-6xl mx-auto px-6 w-full grid lg:grid-cols-[1fr_auto] items-center gap-10 lg:gap-16 relative z-10">
+              <motion.div
+                initial="hidden"
+                animate="visible"
+                variants={fadeIn}
+                className="max-w-2xl"
+              >
+                <p className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-medium text-[#C4B5FD] tracking-wide mb-4">
+                  <span className="w-2 h-2 rounded-full bg-[#A78BFA] shrink-0" />
+                  <span>
+                    Junior / Associate Software Engineer
+                  </span>
                 </p>
-                
-                <div className="flex flex-wrap gap-2 mt-auto">
-                  {project.tech.map((t, i) => (
-                    <span key={i} className="px-2 py-1 bg-white/5 border border-white/10 text-purple-200 text-xs rounded-md">
-                      {t}
-                    </span>
+
+                <h1 className="font-heading text-4xl sm:text-5xl lg:text-[3.5rem] xl:text-[4rem] font-bold tracking-tight leading-[1.12] mb-5">
+                  <span className="block text-white sm:whitespace-nowrap">
+                    Hello, I&apos;m
+                  </span>
+                  <span className="inline-block pb-1 bg-gradient-to-r from-[#C4B5FD] to-[#F9A8D4] bg-clip-text text-transparent sm:whitespace-nowrap">
+                    Oshadhi Manage
+                  </span>
+                </h1>
+
+                <p className="text-base sm:text-lg text-zinc-200 leading-relaxed max-w-xl mb-6">
+                  Full-stack developer and Computer Science undergraduate building web applications with React, Next.js and Node.js, with a strong grounding in testing and secure access control.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3.5">
+                  <a
+                    href="#projects"
+                    className="px-6 py-3 rounded-[10px] bg-[#A78BFA] text-[#09090F] font-semibold text-sm hover:bg-[#C4B5FD] transition-colors"
+                  >
+                    View Work
+                  </a>
+
+                  <a
+                    href="/resume.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-5 py-3 rounded-[10px] border border-white/[0.08] bg-[#11111B] text-zinc-100 font-medium text-sm hover:border-[#A78BFA]/50 hover:bg-[#1B1B29] transition-colors inline-flex items-center gap-2"
+                  >
+                    <FileText size={16} />
+                    Resume
+                  </a>
+
+                  <div className="flex items-center gap-2 sm:ml-2">
+                    <a
+                      href="https://github.com/Oshadhi2003"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="GitHub profile"
+                      className="w-11 h-11 inline-flex items-center justify-center rounded-[10px] border border-white/[0.08] bg-[#11111B] text-zinc-300 hover:text-[#C4B5FD] hover:border-[#A78BFA]/40 transition-colors"
+                    >
+                      <Github size={19} />
+                    </a>
+                    <a
+                      href="https://www.linkedin.com/in/oshadhi-manage-49032a346"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="LinkedIn profile"
+                      className="w-11 h-11 inline-flex items-center justify-center rounded-[10px] border border-white/[0.08] bg-[#11111B] text-zinc-300 hover:text-[#C4B5FD] hover:border-[#A78BFA]/40 transition-colors"
+                    >
+                      <Linkedin size={19} />
+                    </a>
+                    <a
+                      href="#contact"
+                      aria-label="Jump to contact form"
+                      className="w-11 h-11 inline-flex items-center justify-center rounded-[10px] border border-white/[0.08] bg-[#11111B] text-zinc-300 hover:text-[#C4B5FD] hover:border-[#A78BFA]/40 transition-colors"
+                    >
+                      <Mail size={19} />
+                    </a>
+                  </div>
+                </div>
+
+                {/* Three small coloured chips under buttons */}
+                <div className="mt-5 flex flex-wrap items-center gap-2">
+                  <span className="px-3 py-1 rounded-[10px] text-xs font-medium bg-[#60A5FA]/10 border border-[#60A5FA]/30 text-[#93C5FD]">
+                    React
+                  </span>
+                  <span className="px-3 py-1 rounded-[10px] text-xs font-medium bg-[#A78BFA]/10 border border-[#A78BFA]/30 text-[#C4B5FD]">
+                    Next.js
+                  </span>
+                  <span className="px-3 py-1 rounded-[10px] text-xs font-medium bg-[#2DD4BF]/10 border border-[#2DD4BF]/30 text-[#5EEAD4]">
+                    Node.js
+                  </span>
+                </div>
+              </motion.div>
+
+              <motion.div
+                initial="hidden"
+                animate="visible"
+                variants={fadeIn}
+                className="justify-self-center lg:justify-self-end relative"
+              >
+                <div
+                  aria-hidden="true"
+                  className="absolute -inset-6 rounded-full bg-[#A78BFA]/[0.07] blur-3xl pointer-events-none"
+                />
+                <div className="relative w-64 sm:w-80 lg:w-[340px] aspect-[4/5] p-[1.5px] rounded-[16px] bg-gradient-to-br from-[#A78BFA] via-[#A78BFA]/60 to-[#2DD4BF] shadow-[var(--shadow-card)]">
+                  <div className="w-full h-full rounded-[14.5px] overflow-hidden bg-[#11111B]">
+                    <img
+                      src="/profile.png"
+                      alt="Portrait of Oshadhi Manage"
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          </section>
+
+          {/* --- EXPERIENCE (TIMELINE) --- */}
+          <section
+            id="experience"
+            className="scroll-mt-20 py-16 lg:py-20 bg-transparent border-b border-white/[0.08]"
+          >
+            <div className="max-w-6xl mx-auto px-6">
+              <motion.div
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.15 }}
+                variants={fadeIn}
+              >
+                <SectionHeading title="Experience" />
+
+                <div className="relative pl-6 border-l border-white/[0.08] space-y-6">
+                  {experience.map((exp, index) => (
+                    <div key={index} className="relative">
+                      <span
+                        aria-hidden="true"
+                        className="absolute -left-[29px] top-6 w-2.5 h-2.5 rounded-full bg-[#A78BFA] ring-4 ring-[#09090F]"
+                      />
+                      <div className="card card-violet border rounded-[16px] p-6 transition-colors">
+                        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-4 mb-5">
+                          <div>
+                            <h3 className="font-heading text-xl font-semibold text-white">
+                              {exp.role}
+                            </h3>
+                            <p className="text-sm font-medium text-[#C4B5FD] mt-1">
+                              {exp.company}
+                            </p>
+                          </div>
+                          <span className="text-xs font-medium text-zinc-200 bg-[#1B1B29] border border-white/[0.08] px-3 py-1.5 rounded-[10px] self-start sm:text-right shrink-0">
+                            {exp.period}
+                          </span>
+                        </div>
+                        <ul className="space-y-3 text-sm sm:text-[15px] text-zinc-300 leading-relaxed">
+                          {exp.highlights.map((item, i) => (
+                            <li key={i} className="flex items-start gap-3">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#A78BFA] mt-2.5 shrink-0" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
                   ))}
                 </div>
               </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* --- EDUCATION & CERTIFICATIONS --- */}
-      <section className="py-20 bg-gradient-to-b from-[#0f0718] to-[#160a25]">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="grid md:grid-cols-2 gap-12">
-            
-            {/* Education */}
-            <div>
-              <h2 className="text-2xl font-bold mb-8 flex items-center gap-3 text-white">
-                <Cpu className="text-purple-400"/> Education
-              </h2>
-              <div className="space-y-6">
-                {education.map((edu, index) => (
-                  <div key={index} className="bg-white/5 border border-white/10 p-6 rounded-xl">
-                    <h3 className="font-bold text-lg text-white">{edu.school}</h3>
-                    <p className="text-purple-200">{edu.degree}</p>
-                    <span className="text-sm text-gray-400 block mt-1">{edu.year}</span>
-                  </div>
-                ))}
-              </div>
             </div>
+          </section>
 
-            {/* Certifications & Volunteering */}
-            <div>
-              <h2 className="text-2xl font-bold mb-8 flex items-center gap-3 text-white">
-                <Star className="text-yellow-400"/> Certifications & Volunteering
-              </h2>
-              <div className="bg-white/5 border border-white/10 p-8 rounded-xl h-full">
-                <ul className="space-y-4">
-                  {certifications.map((cert, i) => (
-                    <li key={i} className="flex items-start gap-3">
-                      <div className="w-1.5 h-1.5 rounded-full bg-purple-400 mt-2 shrink-0"></div>
-                      <span className="text-purple-100/90">{cert}</span>
-                    </li>
-                  ))}
-                </ul>
-                
-                <div className="mt-8 pt-6 border-t border-white/10">
-                  <h4 className="font-bold text-purple-300 mb-3">Volunteering</h4>
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-purple-500/20 rounded-lg text-purple-300">
-                      <CheckCircle size={16}/>
+          {/* --- SKILLS --- */}
+          <section
+            id="skills"
+            className="scroll-mt-20 py-16 lg:py-20 bg-transparent border-b border-white/[0.08]"
+          >
+            <div className="max-w-6xl mx-auto px-6">
+              <motion.div
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.15 }}
+                variants={fadeIn}
+              >
+                <SectionHeading title="Technical Skills" />
+
+                <div className="grid sm:grid-cols-2 lg:grid-cols-6 gap-5">
+                  {techStack.map((group, index) => {
+                    const GroupIcon = group.icon;
+                    return (
+                      <div
+                        key={group.title}
+                        className={`card ${group.cardClass} border rounded-[16px] p-6 transition-colors ${
+                          index === 0 ? 'sm:col-span-2 lg:col-span-2' : ''
+                        } ${
+                          index === 1 || index === 2 ? 'lg:col-span-2' : ''
+                        } ${index >= 3 ? 'lg:col-span-3' : ''}`}
+                      >
+                        <h3 className="font-heading text-sm font-semibold uppercase tracking-wider text-[#C4B5FD] mb-4 flex items-center gap-2">
+                          <GroupIcon size={16} className="text-[#A78BFA]" />
+                          <span>{group.title}</span>
+                        </h3>
+                        <div className="flex flex-wrap gap-2">
+                          {group.items.map((item) => (
+                            <span
+                              key={item}
+                              className="px-3 py-1.5 rounded-[10px] bg-[#1B1B29] border border-white/[0.08] hover:border-[#A78BFA]/40 text-xs font-medium text-zinc-200 hover:text-white transition-colors"
+                            >
+                              {item}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            </div>
+          </section>
+
+          {/* --- PROJECTS --- */}
+          <section
+            id="projects"
+            className="scroll-mt-20 py-16 lg:py-20 bg-transparent border-b border-white/[0.08]"
+          >
+            <div className="max-w-6xl mx-auto px-6">
+              <motion.div
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.1 }}
+                variants={fadeIn}
+              >
+                <SectionHeading title="Featured Projects" />
+
+                {/* Featured Project: TestLang++ */}
+                <article className={`card ${featuredProject.cardClass} group relative border rounded-[16px] p-6 mb-6 transition-all duration-300 hover:-translate-y-0.5`}>
+                  <div className="grid lg:grid-cols-[1.15fr_1fr] gap-6 lg:gap-8 items-stretch">
+                    <ProjectVisual
+                      project={featuredProject}
+                      failed={Boolean(failedImages[featuredProject.title])}
+                      onError={handleImageError}
+                    />
+
+                    <div className="flex flex-col h-full">
+                      <div className="flex flex-wrap items-center gap-2.5 mb-3">
+                        <span className="text-xs font-medium uppercase tracking-wider text-[#A78BFA]">
+                          {featuredProject.category}
+                        </span>
+                        <span className="text-xs font-medium text-[#C4B5FD] bg-[#A78BFA]/10 border border-[#A78BFA]/25 px-2.5 py-0.5 rounded-[10px]">
+                          Featured
+                        </span>
+                      </div>
+
+                      <h3 className="font-heading text-2xl sm:text-3xl font-bold text-white mb-3">
+                        {featuredProject.title}
+                      </h3>
+
+                      <p className="text-sm sm:text-base text-zinc-300 leading-relaxed mb-6 flex-grow">
+                        {featuredProject.desc}
+                      </p>
+
+                      <div className="mt-auto pt-4 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex flex-wrap gap-2">
+                          {featuredProject.tech.map((t) => (
+                            <span
+                              key={t}
+                              className="px-3 py-1.5 rounded-[10px] bg-[#1B1B29] border border-white/[0.08] text-xs font-medium text-zinc-200"
+                            >
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+
+                        {featuredProject.link && (
+                          <a
+                            href={featuredProject.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 min-h-11 px-4 py-2 rounded-[10px] bg-[#A78BFA] text-[#09090F] font-semibold text-xs sm:text-sm hover:bg-[#C4B5FD] transition-colors shrink-0"
+                          >
+                            Demo video
+                            <ExternalLink size={15} />
+                          </a>
+                        )}
+                      </div>
                     </div>
-                    <span className="text-sm text-gray-300">{volunteering[0]}</span>
+                  </div>
+                </article>
+
+                {/* Other Projects: Equal-height 2-column grid */}
+                <div className="grid md:grid-cols-2 gap-6">
+                  {otherProjects.map((project) => (
+                    <article
+                      key={project.title}
+                      className={`card ${project.cardClass} group border rounded-[16px] p-6 transition-all duration-300 hover:-translate-y-0.5 flex flex-col h-full`}
+                    >
+                      <div className="mb-5">
+                        <ProjectVisual
+                          project={project}
+                          failed={Boolean(failedImages[project.title])}
+                          onError={handleImageError}
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span className="text-xs font-medium uppercase tracking-wider text-[#A78BFA]">
+                          {project.category}
+                        </span>
+                        {project.isGroup && (
+                          <span className="text-xs font-medium text-zinc-200 bg-[#1B1B29] border border-white/[0.08] px-2.5 py-0.5 rounded-[10px]">
+                            Group project
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 className="font-heading text-xl font-semibold text-white mb-2">
+                        {project.title}
+                      </h3>
+
+                      <p className="text-sm text-zinc-300 leading-relaxed mb-5 flex-grow">
+                        {project.desc}
+                      </p>
+
+                      <div className="mt-auto pt-4 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex flex-wrap gap-2">
+                          {project.tech.map((t) => (
+                            <span
+                              key={t}
+                              className="px-3 py-1.5 rounded-[10px] bg-[#1B1B29] border border-white/[0.08] text-xs font-medium text-zinc-200"
+                            >
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+
+                        {project.link && (
+                          <a
+                            href={project.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 min-h-11 px-3.5 py-2 rounded-[10px] border border-white/[0.08] bg-[#1B1B29] text-xs font-medium text-zinc-100 hover:border-[#A78BFA]/50 hover:text-[#C4B5FD] transition-colors shrink-0"
+                          >
+                            Demo video
+                            <ExternalLink size={13} />
+                          </a>
+                        )}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </motion.div>
+            </div>
+          </section>
+
+          {/* --- EDUCATION, CERTIFICATIONS, VOLUNTEERING & ACHIEVEMENTS --- */}
+          <section className="py-16 lg:py-20 bg-transparent border-b border-white/[0.08]">
+            <div className="max-w-6xl mx-auto px-6">
+              <motion.div
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.1 }}
+                variants={fadeIn}
+              >
+                <SectionHeading title="Background & Recognition" />
+
+                <div className="grid md:grid-cols-2 gap-6 items-stretch">
+                  {/* Left Column: Education & Volunteering */}
+                  <div className="flex flex-col gap-6 h-full">
+                    <div className="card card-teal border rounded-[16px] p-6 transition-colors">
+                      <h3 className="font-heading text-lg font-semibold text-white mb-5 flex items-center gap-2.5">
+                        <GraduationCap size={18} className="text-[#A78BFA]" />
+                        <span>Education</span>
+                      </h3>
+                      <div className="space-y-4">
+                        {education.map((edu, index) => (
+                          <div
+                            key={index}
+                            className={
+                              index > 0 ? 'pt-4 border-t border-white/[0.08]' : ''
+                            }
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <h4 className="font-medium text-sm text-white">
+                                {edu.school}
+                              </h4>
+                              <span className="text-xs font-medium px-2.5 py-0.5 rounded-[10px] bg-[#1B1B29] border border-white/[0.08] text-zinc-200 shrink-0">
+                                {edu.year}
+                              </span>
+                            </div>
+                            <p className="text-sm text-zinc-300 mt-1">
+                              {edu.degree}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="card card-pink border rounded-[16px] p-6 transition-colors flex-1">
+                      <h3 className="font-heading text-lg font-semibold text-white mb-5 flex items-center gap-2.5">
+                        <HeartHandshake size={18} className="text-[#A78BFA]" />
+                        <span>Volunteering</span>
+                      </h3>
+                      <ul className="space-y-3 text-sm text-zinc-200 leading-relaxed">
+                        {volunteering.map((item, i) => (
+                          <li key={i} className="flex items-start gap-2.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#A78BFA] mt-2 shrink-0" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* Right Column: Honors & Certifications */}
+                  <div className="flex flex-col gap-6 h-full">
+                    <div className="card card-amber border rounded-[16px] p-6 transition-colors">
+                      <h3 className="font-heading text-lg font-semibold text-white mb-5 flex items-center gap-2.5">
+                        <Trophy size={18} className="text-[#A78BFA]" />
+                        <span>Honors &amp; Achievements</span>
+                      </h3>
+                      <ul className="space-y-3">
+                        {achievements.map((award) => (
+                          <li
+                            key={award.title}
+                            className={`flex items-center justify-between gap-3 text-sm ${
+                              award.featured
+                                ? 'p-3 rounded-[10px] bg-[#1B1B29] border border-[#A78BFA]/30'
+                                : ''
+                            }`}
+                          >
+                            <span
+                              className={
+                                award.featured
+                                  ? 'font-semibold text-white'
+                                  : award.quiet
+                                  ? 'text-zinc-300'
+                                  : 'font-medium text-zinc-200'
+                              }
+                            >
+                              {award.title}
+                            </span>
+                            <span
+                              className={`text-xs font-medium shrink-0 px-2.5 py-0.5 rounded-[10px] border ${
+                                award.featured
+                                  ? 'bg-[#A78BFA]/15 border-[#A78BFA]/30 text-[#C4B5FD]'
+                                  : 'bg-[#1B1B29] border-white/[0.08] text-zinc-200'
+                              }`}
+                            >
+                              {award.year}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="card card-blue border rounded-[16px] p-6 transition-colors flex-1">
+                      <h3 className="font-heading text-lg font-semibold text-white mb-5 flex items-center gap-2.5">
+                        <Award size={18} className="text-[#A78BFA]" />
+                        <span>Certifications</span>
+                      </h3>
+                      <ul className="space-y-3 text-sm text-zinc-200 leading-relaxed">
+                        {certifications.map((cert, i) => (
+                          <li key={i} className="flex items-start gap-2.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#A78BFA] mt-2 shrink-0" />
+                            <span>{cert}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </motion.div>
+            </div>
+          </section>
+
+          {/* --- CONTACT --- */}
+          <section id="contact" className="scroll-mt-20 py-16 lg:py-20 bg-transparent">
+            <div className="max-w-6xl mx-auto px-6">
+              <motion.div
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.15 }}
+                variants={fadeIn}
+                className="grid md:grid-cols-[1fr_1.15fr] gap-10 lg:gap-14 items-start"
+              >
+                <div className="md:pt-2">
+                  <div className="w-8 h-[2px] bg-[#A78BFA] mb-3 rounded-full" />
+                  <h2 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight text-white mb-4">
+                    Let&apos;s Connect
+                  </h2>
+                  <p className="text-base text-zinc-300 leading-relaxed mb-8 max-w-md">
+                    Open to junior and associate software roles.
+                  </p>
+
+                  <div className="space-y-3">
+                    <a
+                      href="mailto:oshadhimanage@gmail.com"
+                      className="flex items-center gap-3 text-sm text-zinc-200 hover:text-[#C4B5FD] transition-colors py-1 min-w-0"
+                    >
+                      <span className="w-11 h-11 rounded-[10px] bg-[#11111B] border border-white/[0.08] inline-flex items-center justify-center text-[#A78BFA] shrink-0">
+                        <Mail size={17} />
+                      </span>
+                      <span className="break-all">oshadhimanage@gmail.com</span>
+                    </a>
+                    <a
+                      href="https://github.com/Oshadhi2003"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-3 text-sm text-zinc-200 hover:text-[#C4B5FD] transition-colors py-1 min-w-0"
+                    >
+                      <span className="w-11 h-11 rounded-[10px] bg-[#11111B] border border-white/[0.08] inline-flex items-center justify-center text-[#A78BFA] shrink-0">
+                        <Github size={17} />
+                      </span>
+                      <span className="break-all">github.com/Oshadhi2003</span>
+                    </a>
+                    <a
+                      href="https://www.linkedin.com/in/oshadhi-manage-49032a346"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-3 text-sm text-zinc-200 hover:text-[#C4B5FD] transition-colors py-1 min-w-0"
+                    >
+                      <span className="w-11 h-11 rounded-[10px] bg-[#11111B] border border-white/[0.08] inline-flex items-center justify-center text-[#A78BFA] shrink-0">
+                        <Linkedin size={17} />
+                      </span>
+                      <span className="min-w-0 break-words">
+                        <span className="hidden sm:inline">linkedin.com/</span>in/oshadhi-manage-49032a346
+                      </span>
+                    </a>
+                  </div>
+                </div>
+
+                <div className="card card-violet border p-6 rounded-[16px] transition-colors">
+                  <form
+                    action="https://formspree.io/f/meeljgkv"
+                    method="POST"
+                    className="space-y-5"
+                  >
+                    <div className="grid sm:grid-cols-2 gap-5">
+                      <div>
+                        <label
+                          htmlFor="contact-name"
+                          className="block text-xs font-medium text-zinc-200 uppercase tracking-wider mb-1.5"
+                        >
+                          Name
+                        </label>
+                        <input
+                          id="contact-name"
+                          type="text"
+                          name="name"
+                          className="w-full h-11 bg-[#09090F] border border-white/[0.08] rounded-[10px] px-4 text-sm text-white placeholder:text-zinc-400 focus:border-[#A78BFA] transition-colors"
+                          placeholder="John Doe"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="contact-email"
+                          className="block text-xs font-medium text-zinc-200 uppercase tracking-wider mb-1.5"
+                        >
+                          Email
+                        </label>
+                        <input
+                          id="contact-email"
+                          type="email"
+                          name="email"
+                          className="w-full h-11 bg-[#09090F] border border-white/[0.08] rounded-[10px] px-4 text-sm text-white placeholder:text-zinc-400 focus:border-[#A78BFA] transition-colors"
+                          placeholder="name@example.com"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="contact-message"
+                        className="block text-xs font-medium text-zinc-200 uppercase tracking-wider mb-1.5"
+                      >
+                        Message
+                      </label>
+                      <textarea
+                        id="contact-message"
+                        name="message"
+                        rows="4"
+                        className="w-full bg-[#09090F] border border-white/[0.08] rounded-[10px] px-4 py-3 text-sm text-white placeholder:text-zinc-400 focus:border-[#A78BFA] transition-colors"
+                        placeholder="Hi, I saw your portfolio..."
+                        required
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="w-full h-12 bg-[#A78BFA] hover:bg-[#C4B5FD] text-[#09090F] font-semibold text-sm rounded-[10px] transition-colors flex items-center justify-center gap-2"
+                    >
+                      <Send size={16} />
+                      Send Message
+                    </button>
+                  </form>
+                </div>
+              </motion.div>
+            </div>
+          </section>
+        </main>
+
+        <footer className="relative z-10 bg-transparent border-t border-white/[0.08] py-8">
+          <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p className="text-xs text-zinc-300">
+              © 2026 Oshadhi Manage. Crafted with React &amp; Tailwind.
+            </p>
+            <div className="flex items-center gap-2">
+              <a
+                href="https://github.com/Oshadhi2003"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                className="w-11 h-11 inline-flex items-center justify-center rounded-[10px] text-zinc-300 hover:text-[#C4B5FD] transition-colors"
+              >
+                <Github size={17} />
+              </a>
+              <a
+                href="https://www.linkedin.com/in/oshadhi-manage-49032a346"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                className="w-11 h-11 inline-flex items-center justify-center rounded-[10px] text-zinc-300 hover:text-[#C4B5FD] transition-colors"
+              >
+                <Linkedin size={17} />
+              </a>
+              <a
+                href="mailto:oshadhimanage@gmail.com"
+                aria-label="Email"
+                className="w-11 h-11 inline-flex items-center justify-center rounded-[10px] text-zinc-300 hover:text-[#C4B5FD] transition-colors"
+              >
+                <Mail size={17} />
+              </a>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* --- ACHIEVEMENTS --- */}
-      <section className="py-20">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <Trophy className="mx-auto text-yellow-500 mb-6" size={40} />
-          <h2 className="text-3xl font-bold mb-10 text-white">Honors & Achievements</h2>
-          <div className="grid gap-4 md:grid-cols-2">
-            {achievements.map((award, index) => (
-              <div key={index} className="flex items-center gap-4 p-4 bg-white/5 border border-white/5 rounded-xl text-left hover:border-purple-500/30 transition-colors">
-                <div className="p-2 bg-yellow-500/10 rounded-lg text-yellow-500 shrink-0"><Star size={18}/></div>
-                <span className="text-purple-100/90 text-sm md:text-base font-medium">{award}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* --- CONTACT --- */}
-      <section id="contact" className="py-24 px-6 relative overflow-hidden">
-        <div className="absolute inset-0 bg-purple-900/10 radial-gradient"></div>
-        
-        <div className="max-w-2xl mx-auto relative z-10 text-center">
-          <h2 className="text-5xl font-bold mb-6 text-white">Let's Connect</h2>
-          <p className="text-purple-200/70 mb-10 text-lg">
-            I'm currently looking for <b>Internship opportunities</b>. <br/>
-            Whether you have a question or just want to say hi, I'll try my best to get back to you!
-          </p>
-
-          <div className="bg-[#1a0b2e] border border-white/10 p-8 rounded-3xl shadow-2xl text-left">
-            <form action="https://formspree.io/f/meeljgkv" method="POST" className="space-y-5">
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <label className="text-xs font-bold text-purple-300 uppercase tracking-wider ml-1">Name</label>
-                  <input type="text" name="name" className="w-full mt-2 bg-black/40 border border-white/10 rounded-xl p-4 text-white focus:border-purple-500 focus:outline-none transition-all" placeholder="John Doe" required />
-                </div>
-                <div>
-                  <label className="text-xs font-bold text-purple-300 uppercase tracking-wider ml-1">Email</label>
-                  <input type="email" name="email" className="w-full mt-2 bg-black/40 border border-white/10 rounded-xl p-4 text-white focus:border-purple-500 focus:outline-none transition-all" placeholder="name@example.com" required />
-                </div>
-              </div>
-              
-              <div>
-                <label className="text-xs font-bold text-purple-300 uppercase tracking-wider ml-1">Message</label>
-                <textarea name="message" rows="4" className="w-full mt-2 bg-black/40 border border-white/10 rounded-xl p-4 text-white focus:border-purple-500 focus:outline-none transition-all" placeholder="Hi, I saw your portfolio..." required></textarea>
-              </div>
-              
-              <button type="submit" className="w-full bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-purple-600/20 flex items-center justify-center gap-2">
-                <Send size={20} /> Send Message
-              </button>
-            </form>
-          </div>
-
-          <footer className="mt-16 text-purple-500/30 text-sm">
-            © 2026 Oshadhi Manage. Crafted with React & Tailwind.
-          </footer>
-        </div>
-      </section>
-      
-    </div>
+        </footer>
+      </div>
+    </MotionConfig>
   );
 }
 

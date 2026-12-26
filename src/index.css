@@ -1,17 +1,113 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Space+Grotesk:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-  /* Removed the black background color so we can control it in the App */
-  color: #1e3a8a; /* Default text color: Dark Blue */
-  overflow-x: hidden;
+:root {
+  --bg: #09090F;
+  --surface-1: #11111B;
+  --surface-2: #1B1B29;
+  --accent: #A78BFA;
+  --accent-soft: #C4B5FD;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --shadow-card: 0 12px 32px -16px rgba(0, 0, 0, 0.6);
 }
 
-/* Custom Scrollbar (Blue Themed) */
-::-webkit-scrollbar { width: 10px; }
-::-webkit-scrollbar-track { background: #eff6ff; }
-::-webkit-scrollbar-thumb { background: #93c5fd; border-radius: 5px; }
-::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: #F4F4F5;
+}
+
+body {
+  background-color: var(--bg);
+  color: #F4F4F5;
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Hero background grid */
+.hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 35%, transparent 100%);
+}
+
+/* Abstract project fallback pattern */
+.project-pattern {
+  background-color: var(--surface-2);
+  background-image:
+    radial-gradient(rgba(167, 139, 250, 0.16) 1px, transparent 1px),
+    linear-gradient(135deg, rgba(167, 139, 250, 0.06) 0%, transparent 60%);
+  background-size: 18px 18px, 100% 100%;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: #232334;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+/* Card highlights: one colour per card, set through --c */
+.card {
+  --c: #A78BFA;
+  background-color: #11111B;
+  border-color: color-mix(in srgb, var(--c) 38%, transparent);
+  border-top: 2px solid var(--c);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+    var(--shadow-card);
+}
+@supports ((-webkit-backdrop-filter: blur(18px)) or (backdrop-filter: blur(18px))) {
+  .card {
+    background-color: rgba(255, 255, 255, 0.06);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+}
+.card:hover {
+  border-color: color-mix(in srgb, var(--c) 70%, transparent);
+  border-top-color: var(--c);
+}
+.card-violet { --c: #A78BFA; }
+.card-blue { --c: #60A5FA; }
+.card-teal { --c: #2DD4BF; }
+.card-pink { --c: #F472B6; }
+.card-amber { --c: #FBBF24; }
